@@ -1,0 +1,998 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>El primer commit del día</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;600&family=Lora:ital,wght@0,400;1,400&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --cream: #F5EDD8;
+    --cream-dark: #EBD9B4;
+    --espresso: #2C1A0E;
+    --roast: #4A2C17;
+    --caramel: #C07C3A;
+    --caramel-light: #DFA55A;
+    --foam: #FDF6EC;
+    --ink: #1A1008;
+    --muted: #7A5C3A;
+    --accent: #8B2E0A;
+    --code-bg: #1E1209;
+    --code-text: #E8C97B;
+    --tag-bg: #3A1F0A;
+    --tag-text: #DFA55A;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background-color: var(--cream);
+    color: var(--espresso);
+    font-family: 'Lora', Georgia, serif;
+    font-size: 18px;
+    line-height: 1.8;
+    min-height: 100vh;
+  }
+
+  /* Grain texture overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 999;
+  }
+
+  /* HEADER */
+  header {
+    background-color: var(--espresso);
+    color: var(--cream);
+    padding: 5rem 2rem 4rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  header::after {
+    content: '';
+    position: absolute;
+    bottom: -2px;
+    left: 0; right: 0;
+    height: 40px;
+    background: var(--cream);
+    clip-path: ellipse(55% 100% at 50% 100%);
+  }
+
+  .header-eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    color: var(--caramel-light);
+    text-transform: uppercase;
+    margin-bottom: 1.5rem;
+  }
+
+  header h1 {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: clamp(2rem, 5vw, 3.8rem);
+    font-weight: 700;
+    line-height: 1.15;
+    color: var(--foam);
+    max-width: 800px;
+    margin: 0 auto 1.5rem;
+  }
+
+  header h1 em {
+    font-style: italic;
+    color: var(--caramel-light);
+  }
+
+  .byline {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+  }
+
+  .byline span { color: var(--caramel); }
+
+  /* NAV */
+  nav {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: var(--roast);
+    display: flex;
+    gap: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  nav::-webkit-scrollbar { display: none; }
+
+  nav a {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    color: var(--cream-dark);
+    text-decoration: none;
+    padding: 0.8rem 1.4rem;
+    white-space: nowrap;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+  }
+  nav a:hover { color: var(--caramel-light); border-bottom-color: var(--caramel); }
+
+  /* MAIN LAYOUT */
+  .container {
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 0 1.5rem;
+  }
+
+  .article-body { padding: 4rem 0; }
+
+  /* INTRO */
+  .intro-text {
+    font-size: 1.15rem;
+    color: var(--roast);
+    border-left: 3px solid var(--caramel);
+    padding-left: 1.5rem;
+    margin-bottom: 3rem;
+    font-style: italic;
+  }
+
+  /* SECTIONS */
+  .section { margin-bottom: 4rem; }
+
+  .section-number {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    color: var(--caramel);
+    text-transform: uppercase;
+    display: block;
+    margin-bottom: 0.4rem;
+  }
+
+  .section h2 {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 1.7rem;
+    font-weight: 700;
+    color: var(--espresso);
+    margin-bottom: 1.2rem;
+    line-height: 1.2;
+  }
+
+  .section p { margin-bottom: 1rem; color: var(--roast); }
+
+  /* CODE BLOCK */
+  .code-block {
+    background: var(--code-bg);
+    border-radius: 8px;
+    padding: 1.5rem;
+    margin: 2rem 0;
+    overflow-x: auto;
+    border: 1px solid #3A2010;
+  }
+
+  .code-block pre {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    color: var(--code-text);
+    line-height: 1.7;
+    white-space: pre;
+  }
+
+  .code-comment { color: #7A6040; }
+  .code-key { color: #C07C3A; }
+  .code-val { color: #8BC34A; }
+  .code-fn { color: #64B5F6; }
+
+  /* PULL QUOTE */
+  .pull-quote {
+    background: var(--espresso);
+    color: var(--cream);
+    padding: 2rem 2.5rem;
+    margin: 2.5rem 0;
+    border-radius: 4px;
+    position: relative;
+  }
+  .pull-quote::before {
+    content: '"';
+    font-family: 'Playfair Display', serif;
+    font-size: 6rem;
+    color: var(--caramel);
+    position: absolute;
+    top: -1rem;
+    left: 1.5rem;
+    line-height: 1;
+    opacity: 0.4;
+  }
+  .pull-quote p {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 1.2rem;
+    color: var(--foam) !important;
+    line-height: 1.5;
+    position: relative;
+  }
+
+  /* DIVIDER */
+  .divider {
+    text-align: center;
+    margin: 3rem 0;
+    color: var(--caramel);
+    font-size: 1.2rem;
+    letter-spacing: 1rem;
+    opacity: 0.5;
+  }
+
+  /* TAGS */
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 2rem 0;
+  }
+  .tag {
+    background: var(--tag-bg);
+    color: var(--tag-text);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    padding: 4px 12px;
+    border-radius: 20px;
+    letter-spacing: 0.05em;
+  }
+
+  /* ── INTERACTIVE: BREW TIMER ── */
+  #brew-timer-section {
+    background: var(--espresso);
+    color: var(--cream);
+    padding: 3rem 2rem;
+    border-radius: 12px;
+    margin: 3rem 0;
+  }
+  #brew-timer-section h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem;
+    color: var(--caramel-light);
+    margin-bottom: 0.4rem;
+  }
+  #brew-timer-section p { color: var(--cream-dark) !important; font-size: 0.9rem; margin-bottom: 1.5rem; }
+
+  .brew-methods {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 1.5rem;
+  }
+  .brew-btn {
+    background: transparent;
+    border: 1px solid var(--caramel);
+    color: var(--caramel-light);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    padding: 8px 16px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.05em;
+  }
+  .brew-btn:hover, .brew-btn.active {
+    background: var(--caramel);
+    color: var(--espresso);
+  }
+
+  .brew-info {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 1.5rem;
+  }
+  .brew-stat {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(192,124,58,0.2);
+    border-radius: 6px;
+    padding: 12px;
+    text-align: center;
+  }
+  .brew-stat-label { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--muted); letter-spacing: 0.15em; text-transform: uppercase; display: block; margin-bottom: 4px; }
+  .brew-stat-value { font-family: 'Playfair Display', serif; font-size: 1.3rem; color: var(--caramel-light); }
+
+  .timer-display {
+    text-align: center;
+    margin: 1.5rem 0;
+  }
+  .timer-circle {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    border: 3px solid var(--caramel);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 1rem;
+    position: relative;
+    transition: border-color 0.3s;
+  }
+  .timer-circle.running { border-color: #8BC34A; animation: pulse 1s ease-in-out infinite alternate; }
+  .timer-circle.done { border-color: #E24B4A; }
+  @keyframes pulse { from { box-shadow: 0 0 0 0 rgba(192,124,58,0.3); } to { box-shadow: 0 0 0 12px rgba(192,124,58,0); } }
+
+  #timer-time { font-family: 'JetBrains Mono', monospace; font-size: 2rem; color: var(--foam); }
+  #timer-step { font-size: 12px; color: var(--muted); font-family: 'JetBrains Mono', monospace; margin-top: 2px; }
+
+  .timer-controls { display: flex; justify-content: center; gap: 10px; }
+  .ctrl-btn {
+    background: var(--caramel);
+    color: var(--espresso);
+    border: none;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 10px 24px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.15s;
+    letter-spacing: 0.05em;
+  }
+  .ctrl-btn:hover { background: var(--caramel-light); }
+  .ctrl-btn.secondary { background: transparent; border: 1px solid var(--muted); color: var(--cream-dark); }
+  .ctrl-btn.secondary:hover { border-color: var(--cream); color: var(--cream); }
+
+  .brew-steps {
+    margin-top: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .brew-step-item {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--muted);
+    padding: 6px 10px;
+    border-radius: 4px;
+    transition: all 0.3s;
+  }
+  .brew-step-item.active-step { background: rgba(192,124,58,0.12); color: var(--caramel-light); }
+  .brew-step-item.done-step { color: #689F38; }
+  .step-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); flex-shrink: 0; transition: background 0.3s; }
+  .brew-step-item.active-step .step-dot { background: var(--caramel); }
+  .brew-step-item.done-step .step-dot { background: #689F38; }
+
+  /* ── INTERACTIVE: COFFEE/CODE QUIZ ── */
+  #quiz-section {
+    background: var(--foam);
+    border: 1px solid var(--cream-dark);
+    border-radius: 12px;
+    padding: 2.5rem 2rem;
+    margin: 3rem 0;
+  }
+  #quiz-section h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem;
+    color: var(--espresso);
+    margin-bottom: 0.3rem;
+  }
+  #quiz-section > p { font-size: 0.9rem; color: var(--muted); margin-bottom: 1.5rem; }
+
+  .quiz-q { margin-bottom: 1.5rem; }
+  .quiz-q-text { font-size: 1rem; color: var(--espresso); margin-bottom: 0.8rem; font-weight: 600; }
+  .quiz-options { display: flex; flex-direction: column; gap: 8px; }
+  .quiz-opt {
+    background: white;
+    border: 1px solid var(--cream-dark);
+    border-radius: 6px;
+    padding: 10px 14px;
+    cursor: pointer;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    color: var(--roast);
+    text-align: left;
+    transition: all 0.2s;
+  }
+  .quiz-opt:hover { border-color: var(--caramel); color: var(--espresso); }
+  .quiz-opt.correct { background: #EAF3DE; border-color: #3B6D11; color: #27500A; }
+  .quiz-opt.wrong { background: #FCEBEB; border-color: #A32D2D; color: #791F1F; }
+  .quiz-opt.reveal { background: #EAF3DE; border-color: #3B6D11; color: #27500A; opacity: 0.7; }
+
+  .quiz-feedback { font-size: 0.88rem; color: var(--muted); font-style: italic; margin-top: 6px; min-height: 20px; }
+  .quiz-progress {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+  }
+  .quiz-score-display { font-family: 'JetBrains Mono', monospace; font-size: 13px; color: var(--caramel); }
+  .progress-bar { flex: 1; height: 4px; background: var(--cream-dark); border-radius: 2px; margin: 0 12px; overflow: hidden; }
+  .progress-fill { height: 100%; background: var(--caramel); transition: width 0.4s; }
+
+  /* ── INTERACTIVE: RATIO CALCULATOR ── */
+  #ratio-section {
+    background: var(--roast);
+    color: var(--cream);
+    padding: 2.5rem 2rem;
+    border-radius: 12px;
+    margin: 3rem 0;
+  }
+  #ratio-section h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem;
+    color: var(--caramel-light);
+    margin-bottom: 0.3rem;
+  }
+  #ratio-section > p { color: var(--cream-dark) !important; font-size: 0.9rem; margin-bottom: 1.5rem; }
+
+  .ratio-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; margin-bottom: 1.5rem; }
+  .ratio-input-group label { display: block; font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.12em; color: var(--caramel); text-transform: uppercase; margin-bottom: 6px; }
+  .ratio-input-group input, .ratio-input-group select {
+    width: 100%;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(192,124,58,0.3);
+    border-radius: 4px;
+    color: var(--foam);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 1.1rem;
+    padding: 10px 12px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .ratio-input-group input:focus, .ratio-input-group select:focus { border-color: var(--caramel); }
+  .ratio-input-group select option { background: var(--roast); }
+
+  .ratio-result {
+    background: rgba(0,0,0,0.25);
+    border-radius: 8px;
+    padding: 1.2rem 1.5rem;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    text-align: center;
+  }
+  .r-stat-label { font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.15em; color: var(--muted); text-transform: uppercase; display: block; margin-bottom: 4px; }
+  .r-stat-val { font-family: 'Playfair Display', serif; font-size: 1.5rem; color: var(--caramel-light); }
+  .ratio-verdict {
+    margin-top: 1rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    text-align: center;
+    color: var(--caramel);
+    letter-spacing: 0.05em;
+  }
+
+  /* FOOTER */
+  footer {
+    background: var(--ink);
+    color: var(--muted);
+    text-align: center;
+    padding: 3rem 2rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+  }
+  footer p { margin-bottom: 0.5rem; }
+  footer .footer-art { color: var(--caramel); font-size: 1.2rem; margin-bottom: 1rem; letter-spacing: 0.3rem; }
+
+  /* RESPONSIVE */
+  @media (max-width: 600px) {
+    header { padding: 3rem 1.5rem 3.5rem; }
+    .brew-info { grid-template-columns: 1fr 1fr; }
+    .ratio-grid { grid-template-columns: 1fr; }
+    .ratio-result { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <p class="header-eyebrow">☕ git commit -m "primera taza"</p>
+  <h1>El primer <em>commit</em> del día:<br>El ritual y la ingeniería<br>detrás de un buen café</h1>
+  <p class="byline" style="margin-top:1.2rem;">Por <span>Eugenio Navarro</span> &nbsp;·&nbsp; Café, Código & Cultura Dev</p>
+</header>
+
+<nav>
+  <a href="#intro">Intro</a>
+  <a href="#proceso">Proceso</a>
+  <a href="#hardware">Hardware</a>
+  <a href="#cultura">Cultura Dev</a>
+  <a href="#timer">⏱ Timer</a>
+  <a href="#ratio">⚖ Ratio</a>
+  <a href="#quiz">🧠 Quiz</a>
+</nav>
+
+<main class="container article-body">
+
+  <section id="intro" class="section">
+    <p class="intro-text">
+      En el desarrollo de software, el primer commit sienta las bases de todo el repositorio. De la misma manera, para muchos programadores, la preparación de la primera taza de café es el proceso que realmente inicia el sistema operativo mental. Esos 5 o 10 minutos de ritual funcionan como un espacio necesario de transición entre el descanso y la alta productividad.
+    </p>
+
+    <div class="tags">
+      <span class="tag">#DeepWork</span>
+      <span class="tag">#CaféyCode</span>
+      <span class="tag">#DevLifestyle</span>
+      <span class="tag">#CoffeeDriven</span>
+      <span class="tag">#ProductividadReal</span>
+    </div>
+  </section>
+
+  <div class="divider">· · ·</div>
+
+  <section id="proceso" class="section">
+    <span class="section-number">// Sección 01</span>
+    <h2>El Proceso como Motor de Productividad</h2>
+    <p>
+      Preparar café —ya sea en prensa francesa, cafetera italiana o de cápsulas— requiere atención al detalle: la molienda, la temperatura del agua y el tiempo de extracción. Este proceso analógico permite que el cerebro haga el cambio de mentalidad necesario antes de sumergirse en la lógica abstracta del código.
+    </p>
+    <p>
+      Es el momento donde se planifica la arquitectura del día. Mientras el agua hierve, el desarrollador puede reflexionar sobre los problemas pendientes, las tareas prioritarias, y el enfoque que necesita para la jornada. Ningún stand-up ni notificación puede hacer lo que hace ese silencio productivo.
+    </p>
+
+    <div class="pull-quote">
+      <p>El cerebro no arranca en frío. Necesita un proceso de boot, y el café es su BIOS: silencioso, esencial e invisible hasta que algo falla.</p>
+    </div>
+
+    <div class="code-block">
+<pre><span class="code-comment">// morning.js — Rutina de inicialización</span>
+<span class="code-key">async function</span> <span class="code-fn">startDay</span>() {
+  <span class="code-key">await</span> <span class="code-fn">grindCoffee</span>({ grind: <span class="code-val">'medium-coarse'</span>, grams: <span class="code-val">18</span> });
+  <span class="code-key">await</span> <span class="code-fn">heatWater</span>({ tempC: <span class="code-val">93</span> });
+
+  <span class="code-comment">// El brew es bloqueante. No se continúa hasta completar.</span>
+  <span class="code-key">const</span> coffee = <span class="code-key">await</span> <span class="code-fn">brew</span>({ method: <span class="code-val">'french-press'</span>, minutes: <span class="code-val">4</span> });
+
+  <span class="code-comment">// Sistema listo para operaciones de alta complejidad</span>
+  <span class="code-fn">console.log</span>(<span class="code-val">'✅ Sistema inicializado. Ready to commit.'</span>);
+  <span class="code-key">return</span> coffee;
+}</pre>
+    </div>
+  </section>
+
+  <div class="divider">· · ·</div>
+
+  <section id="hardware" class="section">
+    <span class="section-number">// Sección 02</span>
+    <h2>Hardware y Variables de Extracción</h2>
+    <p>
+      Al igual que optimizamos un algoritmo, el café tiene variables críticas. La presión, el ratio agua-café y el tamaño de la molienda son los parámetros de nuestra función principal. Un pequeño error en la configuración del "hardware" puede resultar en un "error" de sabor: café amargo (sobre-extracción) o ácido (sub-extracción), arruinando la experiencia del usuario final: nosotros mismos.
+    </p>
+    <p>
+      Los desarrolladores entienden esto intuitivamente: así como un mal merge genera conflictos inesperados, una temperatura de agua incorrecta degrada el resultado de forma silenciosa pero definitiva. La cafetería es nuestro IDE físico, y cada ajuste es un pull request al gusto perfecto.
+    </p>
+    <p>
+      La molienda gruesa para French Press, la fina para espresso, la media para el pour over. Cada método tiene su propia arquitectura, su propio stack técnico. Conocerlos es saber elegir el framework correcto para cada proyecto.
+    </p>
+  </section>
+
+  <!-- BREW TIMER -->
+  <div id="timer" id="brew-timer-section">
+  <div id="brew-timer-section">
+    <h3>⏱ Timer de Preparación</h3>
+    <p>Seleccioná tu método de extracción y seguí el ritual paso a paso.</p>
+
+    <div class="brew-methods">
+      <button class="brew-btn active" data-method="french">Prensa Francesa</button>
+      <button class="brew-btn" data-method="moka">Moka / Italiana</button>
+      <button class="brew-btn" data-method="pourover">Pour Over</button>
+      <button class="brew-btn" data-method="espresso">Espresso</button>
+    </div>
+
+    <div class="brew-info">
+      <div class="brew-stat">
+        <span class="brew-stat-label">Temperatura</span>
+        <span class="brew-stat-value" id="bi-temp">93°C</span>
+      </div>
+      <div class="brew-stat">
+        <span class="brew-stat-label">Ratio</span>
+        <span class="brew-stat-value" id="bi-ratio">1:15</span>
+      </div>
+      <div class="brew-stat">
+        <span class="brew-stat-label">Molienda</span>
+        <span class="brew-stat-value" id="bi-grind">Gruesa</span>
+      </div>
+    </div>
+
+    <div class="timer-display">
+      <div class="timer-circle" id="timer-circle">
+        <span id="timer-time">00:00</span>
+        <span id="timer-step">Listo</span>
+      </div>
+    </div>
+
+    <div class="timer-controls">
+      <button class="ctrl-btn" id="start-btn">▶ Iniciar</button>
+      <button class="ctrl-btn secondary" id="reset-btn">↺ Reiniciar</button>
+    </div>
+
+    <div class="brew-steps" id="brew-steps-list"></div>
+  </div>
+  </div>
+
+  <div class="divider">· · ·</div>
+
+  <section id="cultura" class="section">
+    <span class="section-number">// Sección 03</span>
+    <h2>Cultura Dev: Más allá de la cafeína</h2>
+    <p>
+      El café se ha convertido en el lenguaje universal de los desarrolladores. No es casualidad que lenguajes como <em>Java</em> o <em>JavaScript</em> compartan esta herencia visual. Es el combustible de las sesiones de deep work y el punto de encuentro en las oficinas para resolver problemas en equipo.
+    </p>
+    <p>
+      En este artículo, reivindicamos el café no como una simple bebida, sino como una herramienta de ingeniería. El ritual del café crea una frontera psicológica entre el tiempo de descanso y el tiempo de alta concentración. Es un marcador cognitivo que le dice al cerebro: <em>ahora empieza la jornada real</em>.
+    </p>
+    <p>
+      Los estudios sobre productividad apuntan a que los rituales pre-trabajo reducen la procrastinación y mejoran el tiempo hasta alcanzar el "flow state". El café, con su componente sensorial completo (el aroma, el sonido del agua, el calor de la taza), es el ritual perfecto. No es solo cafeína: es toda una experiencia de usuario diseñada por la naturaleza.
+    </p>
+
+    <div class="pull-quote">
+      <p>Java no se llama así por accidente. El café es inseparable de la cultura de construir cosas. Siempre lo fue.</p>
+    </div>
+  </section>
+
+  <!-- RATIO CALCULATOR -->
+  <div id="ratio">
+  <div id="ratio-section">
+    <h3>⚖ Calculadora de Ratio Café-Agua</h3>
+    <p>Encontrá la proporción perfecta para tu taza. Ingresá los gramos de café y el método.</p>
+
+    <div class="ratio-grid">
+      <div class="ratio-input-group">
+        <label>Café (gramos)</label>
+        <input type="number" id="r-coffee" value="18" min="5" max="100" />
+      </div>
+      <div class="ratio-input-group">
+        <label>Método</label>
+        <select id="r-method">
+          <option value="15">Prensa Francesa (1:15)</option>
+          <option value="16">Pour Over (1:16)</option>
+          <option value="10">Espresso (1:10)</option>
+          <option value="8">Ristretto (1:8)</option>
+          <option value="14">AeroPress (1:14)</option>
+          <option value="7">Moka Italiana (1:7)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="ratio-result">
+      <div>
+        <span class="r-stat-label">Agua (ml)</span>
+        <span class="r-stat-val" id="r-water">270</span>
+      </div>
+      <div>
+        <span class="r-stat-label">Tazas (~250ml)</span>
+        <span class="r-stat-val" id="r-cups">1.1</span>
+      </div>
+      <div>
+        <span class="r-stat-label">Ratio</span>
+        <span class="r-stat-val" id="r-ratio">1:15</span>
+      </div>
+    </div>
+    <p class="ratio-verdict" id="r-verdict">☕ Proporción ideal para una extracción balanceada.</p>
+  </div>
+  </div>
+
+  <div class="divider">· · ·</div>
+
+  <!-- QUIZ -->
+  <div id="quiz">
+  <div id="quiz-section">
+    <h3>🧠 ¿Café o Código?</h3>
+    <p>Siete preguntas donde café y programación se fusionan. ¿Cuántas sabés?</p>
+
+    <div class="quiz-progress">
+      <span class="quiz-score-display" id="quiz-score">0 / 7</span>
+      <div class="progress-bar"><div class="progress-fill" id="quiz-bar" style="width:0%"></div></div>
+      <span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted);" id="quiz-q-count">Pregunta 1</span>
+    </div>
+
+    <div id="quiz-container"></div>
+  </div>
+  </div>
+
+</main>
+
+<footer>
+  <p class="footer-art">☕ &lt;/&gt; ☕</p>
+  <p>El primer commit del día — Eugenio Navarro</p>
+  <p style="margin-top:0.3rem;opacity:0.5;">Construido con café, código y buena música</p>
+</footer>
+
+<script>
+// ── BREW TIMER ──
+const methods = {
+  french: {
+    temp: '93°C', ratio: '1:15', grind: 'Gruesa',
+    steps: [
+      { label: 'Precalentar', duration: 30 },
+      { label: 'Moler café (18g)', duration: 45 },
+      { label: 'Verter agua (270ml)', duration: 30 },
+      { label: 'Remover suavemente', duration: 15 },
+      { label: 'Infusión', duration: 240 },
+      { label: 'Presionar émbolo', duration: 20 },
+    ]
+  },
+  moka: {
+    temp: '80°C', ratio: '1:7', grind: 'Fina-media',
+    steps: [
+      { label: 'Llenar depósito de agua', duration: 20 },
+      { label: 'Cargar café sin compactar', duration: 30 },
+      { label: 'Calentar a fuego medio', duration: 180 },
+      { label: 'Esperar el borboteo', duration: 60 },
+      { label: 'Retirar del fuego', duration: 10 },
+    ]
+  },
+  pourover: {
+    temp: '92°C', ratio: '1:16', grind: 'Media',
+    steps: [
+      { label: 'Pre-infusión (30ml)', duration: 45 },
+      { label: 'Bloom (esperar)', duration: 30 },
+      { label: 'Vertido circular 1', duration: 40 },
+      { label: 'Reposo', duration: 30 },
+      { label: 'Vertido circular 2', duration: 40 },
+      { label: 'Reposo final', duration: 30 },
+    ]
+  },
+  espresso: {
+    temp: '90°C', ratio: '1:10', grind: 'Muy fina',
+    steps: [
+      { label: 'Precalentar portafiltro', duration: 20 },
+      { label: 'Moler y distribuir', duration: 30 },
+      { label: 'Compactar (tamping)', duration: 15 },
+      { label: 'Extracción (25-30s)', duration: 27 },
+    ]
+  }
+};
+
+let currentMethod = 'french';
+let timerInterval = null;
+let stepIndex = 0;
+let stepRemaining = 0;
+let running = false;
+
+function loadMethod(key) {
+  currentMethod = key;
+  const m = methods[key];
+  document.getElementById('bi-temp').textContent = m.temp;
+  document.getElementById('bi-ratio').textContent = m.ratio;
+  document.getElementById('bi-grind').textContent = m.grind;
+  renderSteps();
+  resetTimer();
+}
+
+function renderSteps() {
+  const list = document.getElementById('brew-steps-list');
+  const m = methods[currentMethod];
+  list.innerHTML = m.steps.map((s, i) => {
+    const mins = Math.floor(s.duration / 60);
+    const secs = s.duration % 60;
+    const timeStr = mins > 0 ? `${mins}m ${secs}s` : `${secs}s`;
+    return `<div class="brew-step-item" id="step-${i}">
+      <span class="step-dot"></span>
+      <span>${s.label}</span>
+      <span style="margin-left:auto;opacity:0.5;font-size:11px;">${timeStr}</span>
+    </div>`;
+  }).join('');
+}
+
+function formatTime(s) {
+  const m = Math.floor(s / 60);
+  const sec = s % 60;
+  return `${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')}`;
+}
+
+function updateTimerDisplay() {
+  const m = methods[currentMethod];
+  document.getElementById('timer-time').textContent = formatTime(stepRemaining);
+  document.getElementById('timer-step').textContent = stepIndex < m.steps.length ? m.steps[stepIndex].label : 'Listo ✓';
+  document.querySelectorAll('.brew-step-item').forEach((el, i) => {
+    el.className = 'brew-step-item' + (i === stepIndex ? ' active-step' : i < stepIndex ? ' done-step' : '');
+  });
+}
+
+function tick() {
+  const m = methods[currentMethod];
+  stepRemaining--;
+  if (stepRemaining <= 0) {
+    stepIndex++;
+    if (stepIndex >= m.steps.length) {
+      clearInterval(timerInterval);
+      running = false;
+      document.getElementById('timer-circle').className = 'timer-circle done';
+      document.getElementById('timer-time').textContent = '✓';
+      document.getElementById('timer-step').textContent = '¡Café listo!';
+      document.getElementById('start-btn').textContent = '▶ Iniciar';
+      return;
+    }
+    stepRemaining = m.steps[stepIndex].duration;
+  }
+  updateTimerDisplay();
+}
+
+function resetTimer() {
+  clearInterval(timerInterval);
+  running = false;
+  stepIndex = 0;
+  stepRemaining = methods[currentMethod].steps[0].duration;
+  document.getElementById('timer-circle').className = 'timer-circle';
+  document.getElementById('start-btn').textContent = '▶ Iniciar';
+  updateTimerDisplay();
+}
+
+document.querySelectorAll('.brew-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.brew-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    loadMethod(btn.dataset.method);
+  });
+});
+
+document.getElementById('start-btn').addEventListener('click', () => {
+  if (running) {
+    clearInterval(timerInterval);
+    running = false;
+    document.getElementById('timer-circle').className = 'timer-circle';
+    document.getElementById('start-btn').textContent = '▶ Iniciar';
+  } else {
+    running = true;
+    document.getElementById('timer-circle').className = 'timer-circle running';
+    document.getElementById('start-btn').textContent = '⏸ Pausar';
+    timerInterval = setInterval(tick, 1000);
+  }
+});
+
+document.getElementById('reset-btn').addEventListener('click', resetTimer);
+
+loadMethod('french');
+
+// ── RATIO CALCULATOR ──
+function calcRatio() {
+  const coffee = parseFloat(document.getElementById('r-coffee').value) || 18;
+  const ratio = parseFloat(document.getElementById('r-method').value);
+  const water = Math.round(coffee * ratio);
+  const cups = (water / 250).toFixed(1);
+  document.getElementById('r-water').textContent = water;
+  document.getElementById('r-cups').textContent = cups;
+  document.getElementById('r-ratio').textContent = `1:${ratio}`;
+  const verdicts = {
+    15: '☕ Proporción ideal para una extracción balanceada.',
+    16: '🌊 Más agua, sabor más limpio y brillante.',
+    10: '⚡ Concentrado intenso, máxima expresión del grano.',
+    8: '🔥 Ultra-concentrado. Solo para valientes.',
+    14: '✨ Versátil y expresivo. El favorito del AeroPress.',
+    7: '🍳 El ritual italiano clásico. Intenso y directo.'
+  };
+  document.getElementById('r-verdict').textContent = verdicts[ratio] || '☕ Una buena taza en camino.';
+}
+
+document.getElementById('r-coffee').addEventListener('input', calcRatio);
+document.getElementById('r-method').addEventListener('change', calcRatio);
+calcRatio();
+
+// ── QUIZ ──
+const questions = [
+  {
+    q: '¿De dónde toma el nombre el lenguaje Java?',
+    opts: ['Un acrónimo técnico', 'La isla de Java, famosa por su café', 'Su creador, James Java', 'Una marca de hardware'],
+    correct: 1,
+    feedback: '¡Correcto! Java es una isla de Indonesia conocida históricamente por su producción de café.'
+  },
+  {
+    q: '¿Cuál es la temperatura ideal para un espresso bien extraído?',
+    opts: ['100°C (punto de ebullición)', '88-92°C', '75-80°C', '60°C o menos'],
+    correct: 1,
+    feedback: 'Entre 88 y 92°C es el rango ideal para extraer sin quemar los aceites del café.'
+  },
+  {
+    q: '¿Qué produce la "sobre-extracción" en el café?',
+    opts: ['Sabor ácido', 'Sabor amargo y astringente', 'Sabor dulce', 'Sin sabor'],
+    correct: 1,
+    feedback: 'La sobre-extracción —demasiado tiempo de contacto— extrae compuestos amargos no deseados.'
+  },
+  {
+    q: 'En programación, el "proceso bloqueante" equivale a:',
+    opts: ['Un bug difícil de resolver', 'Esperar que termine una operación antes de continuar', 'Un loop infinito', 'Una variable indefinida'],
+    correct: 1,
+    feedback: 'El brewing es bloqueante: no se puede continuar hasta que el café esté listo. Como await en JavaScript.'
+  },
+  {
+    q: '¿Qué significa "bloom" en el pour over?',
+    opts: ['Una marca de cafetera', 'La pre-infusión inicial para desgasificar el café', 'El color del café al servir', 'El aroma del tueste'],
+    correct: 1,
+    feedback: 'El bloom es la pre-infusión: se vierte poca agua para que el café libere CO₂ antes de la extracción completa.'
+  },
+  {
+    q: '¿Cuál de estos NO es un framework de JavaScript?',
+    opts: ['React', 'Espresso', 'Vue', 'Angular'],
+    correct: 1,
+    feedback: '¡Espresso es un método de preparación de café, no un framework! Aunque suena convincente.'
+  },
+  {
+    q: 'El "ratio" 1:15 en café significa:',
+    opts: ['15 minutos de extracción', '1 gramo de café por 15 ml de agua', '15 gramos para una taza estándar', '1 taza cada 15 minutos'],
+    correct: 1,
+    feedback: 'El ratio expresa la relación café:agua. 1:15 = 1g de café por cada 15ml de agua.'
+  }
+];
+
+let quizScore = 0;
+let quizCurrent = 0;
+let quizAnswered = false;
+
+function renderQuiz() {
+  if (quizCurrent >= questions.length) {
+    const pct = Math.round((quizScore / questions.length) * 100);
+    let emoji = pct >= 80 ? '🏆' : pct >= 50 ? '☕' : '📚';
+    document.getElementById('quiz-container').innerHTML = `
+      <div style="text-align:center;padding:2rem 0;">
+        <div style="font-size:3rem;margin-bottom:1rem;">${emoji}</div>
+        <p style="font-family:'Playfair Display',serif;font-size:1.4rem;color:var(--espresso);margin-bottom:0.5rem;">
+          Obtuviste ${quizScore} de ${questions.length}
+        </p>
+        <p style="color:var(--muted);font-size:0.9rem;margin-bottom:1.5rem;">
+          ${pct >= 80 ? 'Barista de código. Dominas ambos mundos.' : pct >= 50 ? 'Buen nivel. Un café más y llegás a expert.' : 'Seguí aprendiendo. El café y el código esperan.'}
+        </p>
+        <button class="quiz-opt" onclick="restartQuiz()" style="display:inline-block;padding:12px 24px;">↺ Repetir Quiz</button>
+      </div>`;
+    return;
+  }
+
+  const q = questions[quizCurrent];
+  document.getElementById('quiz-q-count').textContent = `Pregunta ${quizCurrent + 1}`;
+  document.getElementById('quiz-bar').style.width = `${(quizCurrent / questions.length) * 100}%`;
+  document.getElementById('quiz-score').textContent = `${quizScore} / ${questions.length}`;
+
+  document.getElementById('quiz-container').innerHTML = `
+    <div class="quiz-q">
+      <p class="quiz-q-text">${q.q}</p>
+      <div class="quiz-options" id="quiz-opts">
+        ${q.opts.map((o, i) => `<button class="quiz-opt" onclick="answerQuiz(${i})">${o}</button>`).join('')}
+      </div>
+      <p class="quiz-feedback" id="quiz-fb"></p>
+    </div>`;
+  quizAnswered = false;
+}
+
+function answerQuiz(idx) {
+  if (quizAnswered) return;
+  quizAnswered = true;
+  const q = questions[quizCurrent];
+  const opts = document.querySelectorAll('.quiz-opt');
+  opts.forEach((o, i) => {
+    if (i === q.correct) o.classList.add('correct');
+    else if (i === idx && idx !== q.correct) o.classList.add('wrong');
+    else o.classList.add('reveal');
+    o.disabled = true;
+  });
+  const fb = document.getElementById('quiz-fb');
+  if (idx === q.correct) {
+    quizScore++;
+    fb.textContent = '✓ ' + q.feedback;
+    fb.style.color = '#3B6D11';
+  } else {
+    fb.textContent = '✗ ' + q.feedback;
+    fb.style.color = '#A32D2D';
+  }
+  document.getElementById('quiz-score').textContent = `${quizScore} / ${questions.length}`;
+  setTimeout(() => {
+    quizCurrent++;
+    renderQuiz();
+  }, 2200);
+}
+
+function restartQuiz() {
+  quizScore = 0;
+  quizCurrent = 0;
+  renderQuiz();
+}
+
+renderQuiz();
+</script>
+</body>
+</html>
